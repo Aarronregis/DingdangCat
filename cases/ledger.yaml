@@ -1,0 +1,321 @@
+# 甲层对照账。status 在讨论前保持「待议」，note 留给裁定。
+# 不收录上游断语。运行说明见 docs/对照办法.md。
+meta:
+  ran_at: "2026-12-06T13:40:00+08:00"
+  zone: Asia/Shanghai
+  convention:
+    calendar: 公历
+    clock: 钟面时间，不校正真太阳时，不扣夏令时
+    longitude: 不传
+  repos:
+    - id: lxr
+      url: https://github.com/watchkd/liangxiangrun-bazi
+      path: /agent/repos/liangxiangrun-bazi
+      commit: 3dcd30a9ff0fe21b325826c5c2a5ae0ba18e990e
+      committed_at: "2026-11-02T13:45:33+08:00"
+      license_note: 自撰部分 CC BY-NC-SA 4.0；原书不在公开仓
+    - id: china_testing
+      url: https://github.com/china-testing/bazi
+      path: /agent/repos/china-testing-bazi
+      commit: 33b18354d5407727640e545c3aaec0efb4bf5282
+      committed_at: "2026-09-04T15:24:48+08:00"
+      license_note: 仓库根目录未见 LICENSE 文件
+  lxr_validate:
+    command: python3 tools/validate.py --quiet
+    exit_code: 0
+    summary: "PASS 91｜WARN 0｜FAIL 0"
+    program_conclusion: 结构自洽通过（不等于内容已验真）
+    counts: "rules=1164 cases=84 cells=4103 tables=322 conflicts=63 unresolved=177 crosswalk=5997"
+  lxr_paipan_self_test:
+    command: python3 tools/paipan.py --self-test
+    exit_code: 0
+    summary: 自检 PASS（4 组 12 项）
+
+items:
+  - id: A1-pillars
+    layer: A
+    topic: 四柱
+    input:
+      date: "1984-11-12"
+      time: "14:00"
+      gender: 男
+      kind: 普通例
+      china_argv: "bazi.py 1984 11 12 14 -g -s"
+    lxr:
+      exit_code: 0
+      pillars: [甲子, 乙亥, 庚戌, 癸未]
+      month_branch: 亥
+      true_solar_note: 未校正（未给经度，按北京时间）
+      near_term: 生日距最近节气 > 45 分钟，月柱无边界风险
+    china_testing:
+      exit_code: 0
+      pillars: [甲子, 乙亥, 庚戌, 癸未]
+      month_branch: 亥
+      hour_arg: 14
+      jieqi_printed: "立冬 1984-11-07 13:45:32"
+    status: 待议
+    note: ""
+
+  - id: A1-dayun
+    layer: A
+    topic: 起运与大运第一步
+    input:
+      date: "1984-11-12"
+      time: "14:00"
+      gender: 男
+      kind: 普通例
+    lxr:
+      forward: 顺
+      toward_term: 大雪
+      years: 8
+      months: 2
+      days: 22
+      nominal_age: 9
+      handover_age: 10
+      handover_date: "1993-02-03"
+      first_dayun: 丙子
+    china_testing:
+      forward_inferred: 顺
+      first_dayun_sequence: [丙子, 丁丑, 戊寅]
+      start_age: 10
+      start_solar: "1993-02-01"
+      first_dayun: 丙子
+    status: 待议
+    note: ""
+
+  - id: A1-shishen
+    layer: A
+    topic: 十神
+    input:
+      date: "1984-11-12"
+      time: "14:00"
+      gender: 男
+      kind: 普通例
+    lxr:
+      day_master: 庚
+      stems: [偏财, 正财, 日主, 伤官]
+      branches: [伤官, 食神, 偏印, 正印]
+    china_testing:
+      day_master: 庚
+      stems: [偏财, 正财, 日主, 伤官]
+      branches: [伤官, 食神, 偏印, 正印]
+    status: 待议
+    note: ""
+
+  - id: A2-pillars
+    layer: A
+    topic: 四柱
+    input:
+      date: "1977-09-23"
+      time: "19:00"
+      gender: 女
+      kind: 普通例
+      china_argv: "bazi.py 1977 9 23 19 -g -s -n"
+      source_note: china-testing README 的农历 1977-08-11 19 时女命，换成它排出的公历
+    lxr:
+      exit_code: 0
+      pillars: [丁巳, 己酉, 癸未, 壬戌]
+      month_branch: 酉
+      true_solar_note: 未校正（未给经度，按北京时间）
+      near_term: 生日距最近节气 > 45 分钟，月柱无边界风险
+    china_testing:
+      exit_code: 0
+      pillars: [丁巳, 己酉, 癸未, 壬戌]
+      month_branch: 酉
+      hour_arg: 19
+      jieqi_printed: "秋分 1977-09-23 11:29:13；寒露 1977-10-08 17:43:56"
+    status: 待议
+    note: ""
+
+  - id: A2-dayun
+    layer: A
+    topic: 起运与大运第一步
+    input:
+      date: "1977-09-23"
+      time: "19:00"
+      gender: 女
+      kind: 普通例
+    lxr:
+      forward: 顺
+      toward_term: 寒露
+      years: 4
+      months: 11
+      days: 23
+      nominal_age: 5
+      handover_age: 6
+      handover_date: "1982-09-15"
+      first_dayun: 庚戌
+    china_testing:
+      forward_inferred: 顺
+      first_dayun_sequence: [庚戌, 辛亥, 壬子]
+      start_age: 6
+      start_solar: "1982-09-12"
+      first_dayun: 庚戌
+    status: 待议
+    note: ""
+
+  - id: A2-shishen
+    layer: A
+    topic: 十神
+    input:
+      date: "1977-09-23"
+      time: "19:00"
+      gender: 女
+      kind: 普通例
+    lxr:
+      day_master: 癸
+      stems: [偏财, 七杀, 日主, 劫财]
+      branches: [正财, 偏印, 七杀, 正官]
+    china_testing:
+      day_master: 癸
+      stems: [偏财, 七杀, 日主, 劫财]
+      branches: [正财, 偏印, 七杀, 正官]
+    status: 待议
+    note: ""
+
+  - id: A3-pillars
+    layer: A
+    topic: 四柱
+    input:
+      date: "1984-11-07"
+      time: "13:20"
+      gender: 男
+      kind: 近节气
+      why: 梁湘润仓把该年立冬算在 13:32，13:20 距节气 12 分钟
+      china_argv: "bazi.py 1984 11 7 13 -g -s"
+      china_minute_note: 时刻参数只有小时，13:20 被当成 13:00
+    lxr:
+      exit_code: 1
+      pillars: [甲子, 甲戌, 乙巳, 癸未]
+      month_branch: 戌
+      true_solar_note: 未校正（未给经度，按北京时间）
+      near_term: 生日距节气过近（立冬 相差 12 分钟），月柱须复核
+      all_pass: false
+    china_testing:
+      exit_code: 0
+      pillars: [甲子, 甲戌, 乙巳, 癸未]
+      month_branch: 戌
+      hour_arg: 13
+      jieqi_printed: "立冬 1984-11-07 13:45:32"
+    status: 待议
+    note: ""
+
+  - id: A3-dayun
+    layer: A
+    topic: 起运与大运第一步
+    input:
+      date: "1984-11-07"
+      time: "13:20"
+      gender: 男
+      kind: 近节气
+    lxr:
+      forward: 顺
+      toward_term: 立冬
+      years: 0
+      months: 0
+      days: 1
+      nominal_age: 1
+      handover_age: 1
+      handover_date: "1984-11-08"
+      first_dayun: 乙亥
+    china_testing:
+      forward_inferred: 顺
+      first_dayun_sequence: [乙亥, 丙子, 丁丑]
+      start_age: 1
+      start_solar: "1984-11-07"
+      first_dayun: 乙亥
+    status: 待议
+    note: ""
+
+  - id: A3-shishen
+    layer: A
+    topic: 十神
+    input:
+      date: "1984-11-07"
+      time: "13:20"
+      gender: 男
+      kind: 近节气
+    lxr:
+      day_master: 乙
+      stems: [劫财, 劫财, 日主, 偏印]
+      branches: [偏印, 正财, 伤官, 偏财]
+    china_testing:
+      day_master: 乙
+      stems: [劫财, 劫财, 日主, 偏印]
+      branches: [偏印, 正财, 伤官, 偏财]
+    status: 待议
+    note: ""
+
+  - id: A4-pillars
+    layer: A
+    topic: 四柱
+    input:
+      date: "1984-11-12"
+      time: "23:30"
+      gender: 男
+      kind: 晚子时
+      china_argv: "bazi.py 1984 11 12 23 -g -s"
+      china_minute_note: 时刻参数只有小时，23:30 被当成 23:00
+    lxr:
+      exit_code: 0
+      pillars: [甲子, 乙亥, 辛亥, 戊子]
+      month_branch: 亥
+      day_change: 子初换日，日柱进到下一日
+      true_solar_note: 未校正（未给经度，按北京时间）
+      near_term: 生日距最近节气 > 45 分钟，月柱无边界风险
+    china_testing:
+      exit_code: 0
+      pillars: [甲子, 乙亥, 庚戌, 戊子]
+      month_branch: 亥
+      hour_arg: 23
+      day_pillar_kept: 庚戌
+      hour_pillar: 戊子
+      hour_stem_note: 时干戊是辛日子时所配，不是庚日子时的丙
+    status: 待议
+    note: ""
+
+  - id: A4-dayun
+    layer: A
+    topic: 起运与大运第一步
+    input:
+      date: "1984-11-12"
+      time: "23:30"
+      gender: 男
+      kind: 晚子时
+    lxr:
+      forward: 顺
+      toward_term: 大雪
+      years: 8
+      months: 1
+      days: 4
+      nominal_age: 9
+      handover_age: 9
+      handover_date: "1992-12-16"
+      first_dayun: 丙子
+    china_testing:
+      forward_inferred: 顺
+      first_dayun_sequence: [丙子, 丁丑, 戊寅]
+      start_age: 9
+      start_solar: "1992-12-22"
+      first_dayun: 丙子
+    status: 待议
+    note: ""
+
+  - id: A4-shishen
+    layer: A
+    topic: 十神
+    input:
+      date: "1984-11-12"
+      time: "23:30"
+      gender: 男
+      kind: 晚子时
+    lxr:
+      day_master: 辛
+      stems: [正财, 偏财, 日主, 正印]
+      branches: [食神, 伤官, 伤官, 食神]
+    china_testing:
+      day_master: 庚
+      stems: [偏财, 正财, 日主, 偏印]
+      branches: [伤官, 食神, 偏印, 伤官]
+    status: 待议
+    note: ""
