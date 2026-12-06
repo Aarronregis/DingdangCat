@@ -53,8 +53,8 @@ items:
       month_branch: 亥
       hour_arg: 14
       jieqi_printed: "立冬 1984-11-07 13:45:32"
-    status: 待议
-    note: ""
+    status: 已验证
+    note: 规则自算与两边排盘都是甲子 乙亥 庚戌 癸未。年柱甲子、月柱五虎遁乙亥、日柱庚戌、时柱癸未，没有第二套答案。
 
   - id: A1-dayun
     layer: A
@@ -80,8 +80,8 @@ items:
       start_age: 10
       start_solar: "1993-02-01"
       first_dayun: 丙子
-    status: 待议
-    note: ""
+    status: 已验证
+    note: 甲年男命顺排，第一步丙子。交运公历差两日，是节气时刻和折算到天还是到分钟的差别，不是另一套大运规则。
 
   - id: A1-shishen
     layer: A
@@ -99,8 +99,8 @@ items:
       day_master: 庚
       stems: [偏财, 正财, 日主, 伤官]
       branches: [伤官, 食神, 偏印, 正印]
-    status: 待议
-    note: ""
+    status: 已验证
+    note: 日主庚。十神由日干五行与阴阳决定，两边简称和全称同一套。
 
   - id: A2-pillars
     layer: A
@@ -124,8 +124,8 @@ items:
       month_branch: 酉
       hour_arg: 19
       jieqi_printed: "秋分 1977-09-23 11:29:13；寒露 1977-10-08 17:43:56"
-    status: 待议
-    note: ""
+    status: 已验证
+    note: 规则自算与两边排盘都是丁巳 己酉 癸未 壬戌。
 
   - id: A2-dayun
     layer: A
@@ -151,8 +151,8 @@ items:
       start_age: 6
       start_solar: "1982-09-12"
       first_dayun: 庚戌
-    status: 待议
-    note: ""
+    status: 已验证
+    note: 丁年女命顺排，第一步庚戌。交运公历差三日，原因与 A1 相同。
 
   - id: A2-shishen
     layer: A
@@ -170,8 +170,8 @@ items:
       day_master: 癸
       stems: [偏财, 七杀, 日主, 劫财]
       branches: [正财, 偏印, 七杀, 正官]
-    status: 待议
-    note: ""
+    status: 已验证
+    note: 日主癸。天干地支十神两边一致。
 
   - id: A3-pillars
     layer: A
@@ -197,8 +197,8 @@ items:
       month_branch: 戌
       hour_arg: 13
       jieqi_printed: "立冬 1984-11-07 13:45:32"
-    status: 待议
-    note: ""
+    status: 已验证
+    note: 13:20 在两边算出的立冬之前，月柱都是甲戌，四柱相同。梁湘润立冬约 13:32，lunar-python 立冬 13:45:32。只有落在这两个钟点之间的时刻，月柱才会分成戌月和亥月。本例不在这 13 分钟里。梁湘润的 FAIL 是它自己的误差报警，不是两盘不一致。
 
   - id: A3-dayun
     layer: A
@@ -224,8 +224,8 @@ items:
       start_age: 1
       start_solar: "1984-11-07"
       first_dayun: 乙亥
-    status: 待议
-    note: ""
+    status: 已验证
+    note: 甲年男命顺排，第一步乙亥。交运公历差一日。
 
   - id: A3-shishen
     layer: A
@@ -243,8 +243,8 @@ items:
       day_master: 乙
       stems: [劫财, 劫财, 日主, 偏印]
       branches: [偏印, 正财, 伤官, 偏财]
-    status: 待议
-    note: ""
+    status: 已验证
+    note: 日主乙。十神两边一致。
 
   - id: A4-pillars
     layer: A
@@ -271,8 +271,8 @@ items:
       day_pillar_kept: 庚戌
       hour_pillar: 戊子
       hour_stem_note: 时干戊是辛日子时所配，不是庚日子时的丙
-    status: 待议
-    note: ""
+    status: 已验证
+    note: 默认子初换日：23:30 的日柱辛亥、时柱戊子，与梁湘润仓一致。子正换日的自洽结果是日柱庚戌、时柱丙子。china-testing 打出庚戌、戊子，日柱按子正、时干按子初，两种规则都不是。
 
   - id: A4-dayun
     layer: A
@@ -298,8 +298,8 @@ items:
       start_age: 9
       start_solar: "1992-12-22"
       first_dayun: 丙子
-    status: 待议
-    note: ""
+    status: 已验证
+    note: 月柱仍是乙亥，甲年男命顺排，第一步都是丙子。交运公历差六日。
 
   - id: A4-shishen
     layer: A
@@ -317,5 +317,5 @@ items:
       day_master: 庚
       stems: [偏财, 正财, 日主, 偏印]
       branches: [伤官, 食神, 偏印, 伤官]
-    status: 待议
-    note: ""
+    status: 已验证
+    note: 子初换日后日主是辛，十神按辛计算。china-testing 的十神跟着它那组对不上的日柱走，不另算一派。

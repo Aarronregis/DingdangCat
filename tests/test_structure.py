@@ -1,0 +1,168 @@
+"""四柱、十神、大运顺逆用规则自算，再和两次排盘结果对照。"""
+
+import unittest
+
+from lunar_python import Solar
+
+from structure import (
+    day_pillar,
+    dayun_forward,
+    dayun_pillars,
+    four_pillars,
+    hour_pillar,
+    month_pillar,
+    pillar_shishen,
+    qiyun_from_minutes,
+    shishen,
+    year_pillar,
+)
+
+
+# 节气月支事先取定。11 月 12 日在立冬后，11 月 7 日 13:20 在立冬前，9 月 23 日在白露后、寒露前。
+CASES = [
+    {
+        "id": "A1",
+        "clock": (1984, 11, 12, 14),
+        "lichun_year": 1984,
+        "month_branch": "亥",
+        "male": True,
+        "day_change": "zichu",
+        "pillars": ["甲子", "乙亥", "庚戌", "癸未"],
+        "stems": ["偏财", "正财", "日主", "伤官"],
+        "branches": ["伤官", "食神", "偏印", "正印"],
+        "first_dayun": "丙子",
+    },
+    {
+        "id": "A2",
+        "clock": (1977, 9, 23, 19),
+        "lichun_year": 1977,
+        "month_branch": "酉",
+        "male": False,
+        "day_change": "zichu",
+        "pillars": ["丁巳", "己酉", "癸未", "壬戌"],
+        "stems": ["偏财", "七杀", "日主", "劫财"],
+        "branches": ["正财", "偏印", "七杀", "正官"],
+        "first_dayun": "庚戌",
+    },
+    {
+        "id": "A3",
+        "clock": (1984, 11, 7, 13),
+        "lichun_year": 1984,
+        "month_branch": "戌",
+        "male": True,
+        "day_change": "zichu",
+        "pillars": ["甲子", "甲戌", "乙巳", "癸未"],
+        "stems": ["劫财", "劫财", "日主", "偏印"],
+        "branches": ["偏印", "正财", "伤官", "偏财"],
+        "first_dayun": "乙亥",
+    },
+]
+
+
+class StructureRulesTest(unittest.TestCase):
+    def test_day_anchors(self):
+        self.assertEqual(day_pillar(2000, 1, 1), "戊午")
+        self.assertEqual(day_pillar(1900, 1, 1), "甲戌")
+        self.assertEqual(day_pillar(1984, 11, 12), "庚戌")
+        self.assertEqual(day_pillar(1984, 11, 13), "辛亥")
+
+    def test_year_cycle(self):
+        self.assertEqual(year_pillar(1984), "甲子")
+        self.assertEqual(year_pillar(1977), "丁巳")
+        self.assertEqual(year_pillar(4), "甲子")
+
+    def test_wuhu(self):
+        self.assertEqual(month_pillar("甲", "亥"), "乙亥")
+        self.assertEqual(month_pillar("丁", "酉"), "己酉")
+        self.assertEqual(month_pillar("甲", "戌"), "甲戌")
+        self.assertEqual(month_pillar("甲", "寅"), "丙寅")
+
+    def test_wushu_uses_the_day_stem(self):
+        self.assertEqual(hour_pillar("庚戌", 14), "癸未")
+        self.assertEqual(hour_pillar("癸未", 19), "壬戌")
+        self.assertEqual(hour_pillar("乙巳", 13), "癸未")
+        self.assertEqual(hour_pillar("辛亥", 23), "戊子")
+        self.assertEqual(hour_pillar("庚戌", 23), "丙子")
+
+    def test_cases_match_both_engines_outside_late_zi(self):
+        for case in CASES:
+            year, month, day, hour = case["clock"]
+            got = four_pillars(
+                case["lichun_year"], case["month_branch"],
+                year, month, day, hour, case["day_change"],
+            )
+            self.assertEqual(got, case["pillars"], case["id"])
+            gods = pillar_shishen(got)
+            self.assertEqual(gods["stems"], case["stems"], case["id"])
+            self.assertEqual(gods["branches"], case["branches"], case["id"])
+            forward = dayun_forward(got[0][0], case["male"])
+            self.assertTrue(forward, case["id"])
+            self.assertEqual(dayun_pillars(got[1], forward)[0], case["first_dayun"], case["id"])
+
+    def test_lunar_eight_char_month_agrees(self):
+        """月支取节令月，不用农历月。1984-11-07 13 时仍在立冬前，14 时已过。"""
+        expected = {
+            (1984, 11, 12, 14): "乙亥",
+            (1977, 9, 23, 19): "己酉",
+            (1984, 11, 7, 13): "甲戌",
+            (1984, 11, 7, 14): "乙亥",
+        }
+        for (year, month, day, hour), month_gz in expected.items():
+            lunar = Solar.fromYmdHms(year, month, day, hour, 0, 0).getLunar()
+            eight = lunar.getEightChar().getMonth()
+            self.assertEqual(eight, month_gz, (year, month, day, hour))
+        boundary = Solar.fromYmdHms(1984, 11, 7, 13, 0, 0).getLunar()
+        self.assertEqual(boundary.getMonthZhi(), "亥")
+        self.assertEqual(boundary.getEightChar().getMonth(), "甲戌")
+
+    def test_late_zi_zichu_is_consistent(self):
+        got = four_pillars(1984, "亥", 1984, 11, 12, 23, "zichu")
+        self.assertEqual(got, ["甲子", "乙亥", "辛亥", "戊子"])
+        gods = pillar_shishen(got)
+        self.assertEqual(gods["day_master"], "辛")
+        self.assertEqual(gods["stems"], ["正财", "偏财", "日主", "正印"])
+        self.assertEqual(gods["branches"], ["食神", "伤官", "伤官", "食神"])
+        self.assertEqual(dayun_pillars(got[1], True)[0], "丙子")
+
+    def test_late_zi_zizheng_is_the_other_consistent_pair(self):
+        got = four_pillars(1984, "亥", 1984, 11, 12, 23, "zizheng")
+        self.assertEqual(got, ["甲子", "乙亥", "庚戌", "丙子"])
+        self.assertEqual(hour_pillar(got[2], 23), "丙子")
+
+    def test_china_testing_late_zi_matches_neither_rule(self):
+        """日柱停在庚戌，时干却用了辛日的戊子。两种换日法都不是这个组合。"""
+        observed = ["甲子", "乙亥", "庚戌", "戊子"]
+        self.assertNotEqual(four_pillars(1984, "亥", 1984, 11, 12, 23, "zichu"), observed)
+        self.assertNotEqual(four_pillars(1984, "亥", 1984, 11, 12, 23, "zizheng"), observed)
+
+    def test_shishen_is_determined_by_element_and_yinyang(self):
+        self.assertEqual(shishen("甲", "甲"), "比肩")
+        self.assertEqual(shishen("甲", "乙"), "劫财")
+        self.assertEqual(shishen("甲", "丙"), "食神")
+        self.assertEqual(shishen("甲", "丁"), "伤官")
+        self.assertEqual(shishen("甲", "戊"), "偏财")
+        self.assertEqual(shishen("甲", "己"), "正财")
+        self.assertEqual(shishen("甲", "庚"), "七杀")
+        self.assertEqual(shishen("甲", "辛"), "正官")
+        self.assertEqual(shishen("甲", "壬"), "偏印")
+        self.assertEqual(shishen("甲", "癸"), "正印")
+        self.assertEqual(shishen("庚", "未"), "正印")
+        self.assertEqual(shishen("庚", "戌"), "偏印")
+
+    def test_qiyun_unit_conversion(self):
+        self.assertEqual(qiyun_from_minutes(3 * 24 * 60), (1, 0, 0))
+        self.assertEqual(qiyun_from_minutes(24 * 60), (0, 4, 0))
+        self.assertEqual(qiyun_from_minutes(2 * 60), (0, 0, 10))
+
+    def test_lichun_year_boundary_via_lunar(self):
+        """立春当天中午仍属上一年，立春次日中午进入新年。只核对年柱，不重算节气级数。"""
+        before = Solar.fromYmdHms(1984, 2, 4, 12, 0, 0).getLunar().getEightChar()
+        after = Solar.fromYmdHms(1984, 2, 5, 12, 0, 0).getLunar().getEightChar()
+        self.assertEqual(before.getYear(), year_pillar(1983))
+        self.assertEqual(after.getYear(), year_pillar(1984))
+        self.assertEqual(before.getYear(), "癸亥")
+        self.assertEqual(after.getYear(), "甲子")
+
+
+if __name__ == "__main__":
+    unittest.main()
