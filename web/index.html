@@ -88,6 +88,34 @@
       padding: 14px 16px 6px;
     }
     .wait { color: var(--muted); }
+    form.check {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: end;
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 14px 16px;
+    }
+    form.check label { display: grid; gap: 4px; font-size: 0.92rem; color: var(--muted); }
+    form.check input {
+      font: inherit;
+      color: var(--ink);
+      width: 5.2em;
+      padding: 6px 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+    form.check button, .use-pillars {
+      font: inherit;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--paper);
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+    .use-pillars { margin-top: 8px; }
+    #check-out { margin-top: 12px; }
     footer { margin-top: 28px; color: var(--muted); font-size: 0.92rem; }
     @media (max-width: 720px) { .pair { grid-template-columns: 1fr; } }
   </style>
@@ -99,6 +127,17 @@
     <div class="banner" id="banner"></div>
     <div class="tabs" id="tabs" role="tablist"></div>
     <section class="panel" id="panel"></section>
+
+    <h2 id="join">你来对一盘</h2>
+    <p class="lede">输入四柱。六条条件在你自己的浏览器里现算，字不送出这页。上面四例是两个项目已经跑完的结果；梁湘润和 china-testing 的程序不在这页里重跑。</p>
+    <form class="check" id="check-form">
+      <label>年柱 <input name="year" maxlength="2" autocomplete="off" value="丁巳"></label>
+      <label>月柱 <input name="month" maxlength="2" autocomplete="off" value="己酉"></label>
+      <label>日柱 <input name="day" maxlength="2" autocomplete="off" value="癸未"></label>
+      <label>时柱 <input name="hour" maxlength="2" autocomplete="off" value="壬戌"></label>
+      <button type="submit">看这六条</button>
+    </form>
+    <div id="check-out" aria-live="polite"></div>
 
     <h2 id="rule-shangguan">已经裁过的六条</h2>
     <article class="rule">
@@ -112,6 +151,7 @@
     </article>
     <footer>排盘提交：梁湘润仓 3dcd30a，china-testing/bazi 33b1835。2026-12-06 下午（Asia/Shanghai）复跑。原书句子不抄进本页。</footer>
   </main>
+  <script src="flags.js"></script>
   <script>
     const cases = [
       {
@@ -242,6 +282,19 @@
       panel.appendChild(pair);
       panel.appendChild(el("p", item.ours, "note"));
       panel.appendChild(el("p", item.note, "note"));
+      const use = el("button", "把左边四柱填进下面");
+      use.type = "button";
+      use.className = "use-pillars";
+      use.addEventListener("click", function () {
+        const parts = item.lxr.pillars.split(/\s+/);
+        const names = ["year", "month", "day", "hour"];
+        names.forEach(function (name, index) {
+          document.querySelector("#check-form [name=" + name + "]").value = parts[index];
+        });
+        runCheck();
+        document.getElementById("join").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      panel.appendChild(use);
       Array.prototype.forEach.call(tabs.children, function (button) {
         button.setAttribute("aria-selected", button.dataset.id === id ? "true" : "false");
       });
@@ -257,6 +310,34 @@
       tabs.appendChild(button);
     });
     show(cases[0].id);
+
+    function runCheck() {
+      const form = document.getElementById("check-form");
+      const out = document.getElementById("check-out");
+      const pillars = ["year", "month", "day", "hour"].map(function (name) {
+        return form.elements[name].value.trim();
+      });
+      out.replaceChildren();
+      if (pillars.some(function (pillar) { return !BaziFlags.pillarOk(pillar); })) {
+        out.appendChild(el("p", "每一柱写两个字：一个天干，一个地支。例如甲子。"));
+        return;
+      }
+      const flags = BaziFlags.patternFlags(pillars);
+      const gods = BaziFlags.exposedGods(pillars);
+      out.appendChild(el("p", "年 " + gods[0] + "，月 " + gods[1] + "，时 " + gods[2] + "。日干不算十神。"));
+      const chips = el("div", null, "chips");
+      Object.keys(flags).forEach(function (name) {
+        const on = flags[name];
+        chips.appendChild(el("span", name + (on ? " · 是" : " · 否"), "chip " + (on ? "on" : "")));
+      });
+      out.appendChild(chips);
+    }
+
+    document.getElementById("check-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      runCheck();
+    });
+    runCheck();
   </script>
 </body>
 </html>

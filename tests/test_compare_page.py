@@ -26,6 +26,8 @@ class ComparePageTest(unittest.TestCase):
         self.assertIn("贵人坐驿马 是", PAGE)
         self.assertIn("财印并见 是", PAGE)
         self.assertIn("伤官配印", PAGE)
+        self.assertIn("你来对一盘", PAGE)
+        self.assertIn("flags.js", PAGE)
         self.assertIn("status: 已收录", QUEUE)
         self.assertIn("status: 不收录", QUEUE)
         self.assertNotIn("status: 待议", QUEUE)
