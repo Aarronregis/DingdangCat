@@ -4,7 +4,8 @@ import sys
 import unittest
 from pathlib import Path
 
-from cover import HIT, element_scores, hits, marks, open_chart, relations, sp_status
+from cover import HIT, chart_from_clock, element_scores, hits, marks, open_chart, relations, sp_status
+from paipan_page import page_from_request
 
 
 LXR = Path("/agent/repos/liangxiangrun-bazi/tools")
@@ -39,6 +40,20 @@ class CoverTest(unittest.TestCase):
             ours = sp_status(pillars, gender, dayun, liunian)
             for rule_id, status in expect.items():
                 self.assertEqual(ours[rule_id], status, (pillars, rule_id))
+
+    def test_clock_page_uses_the_superset(self):
+        afternoon = chart_from_clock(1984, 11, 12, 14, 0, True)
+        self.assertEqual(afternoon["pillars"], ["甲子", "乙亥", "庚戌", "癸未"])
+        near = chart_from_clock(1984, 11, 7, 13, 20, True)
+        self.assertEqual(near["pillars"], ["甲子", "甲戌", "乙巳", "癸未"])
+        late = chart_from_clock(1984, 11, 12, 23, 30, True)
+        self.assertEqual(late["pillars"], ["甲子", "乙亥", "辛亥", "戊子"])
+        self.assertEqual(late["other_pillars"][2:], ["庚戌", "丙子"])
+        page = page_from_request({"year": "1984", "month": "11", "day": "12", "hour": "14", "minute": "0"})
+        self.assertIn("甲子 乙亥 庚戌 癸未", page)
+        self.assertIn("水23", page)
+        self.assertIn("R-SP-035", page)
+        self.assertIn('action="/paipan"', page)
 
     def test_union_is_wider_than_the_six_flags(self):
         chart = open_chart(A1, "男")

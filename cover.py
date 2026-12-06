@@ -543,6 +543,31 @@ def sp_status(pillars, gender=None, dayun=None, liunian=None):
     return {rule_id: status_of(rule_id) for rule_id in _rules}
 
 
+def chart_from_clock(year, month, day, hour, minute=0, male=True, day_change="zichu"):
+    """公历钟点排盘。年月用节气，日时用子初或子正，两套换日都留下。"""
+    from lunar_python import Solar
+
+    from structure import four_pillars, year_pillar
+
+    ec = Solar.fromYmdHms(year, month, day, hour, minute, 0).getLunar().getEightChar()
+    year_gz = ec.getYear()
+    month_branch = ec.getMonth()[1]
+    lichun_year = year if year_pillar(year) == year_gz else year - 1
+    if year_pillar(lichun_year) != year_gz:
+        lichun_year = year + 1
+    pillars = four_pillars(lichun_year, month_branch, year, month, day, hour, day_change)
+    other = four_pillars(
+        lichun_year, month_branch, year, month, day, hour,
+        "zizheng" if day_change == "zichu" else "zichu",
+    )
+    chart = open_chart(pillars, "男" if male else "女")
+    chart["clock"] = {"year": year, "month": month, "day": day, "hour": hour, "minute": minute, "male": male}
+    chart["day_change"] = day_change
+    chart["other_pillars"] = other
+    chart["lunar_day_hour"] = [ec.getDay(), ec.getTime()]
+    return chart
+
+
 def open_chart(pillars, gender=None, dayun=None, liunian=None):
     """一份盘上，两边会算的结构一起给出。"""
     day = pillars[2][0]
