@@ -1,4 +1,4 @@
-"""对照页要能看出两个项目的效果，并标明第一条规则还没收录。"""
+"""对照页要能看出两个项目的效果，并标明已经裁过的条件。"""
 
 import unittest
 from pathlib import Path
@@ -20,11 +20,15 @@ class ComparePageTest(unittest.TestCase):
         self.assertIn("甲子　乙亥　辛亥　戊子", PAGE)
         self.assertIn("甲子　乙亥　庚戌　戊子", PAGE)
 
-    def test_first_rule_is_open_and_not_collected(self):
-        self.assertIn("伤官见官", PAGE)
-        self.assertIn("建议先不收录", PAGE)
-        self.assertIn("status: 待议", QUEUE)
-        self.assertIn("建议先不收录", QUEUE)
+    def test_decisions_are_on_the_page_and_in_the_queue(self):
+        self.assertIn("已收录", PAGE)
+        self.assertIn("不收录", PAGE)
+        self.assertIn("贵人坐驿马 是", PAGE)
+        self.assertIn("财印并见 是", PAGE)
+        self.assertIn("伤官配印", PAGE)
+        self.assertIn("status: 已收录", QUEUE)
+        self.assertIn("status: 不收录", QUEUE)
+        self.assertNotIn("status: 待议", QUEUE)
         self.assertIn("癸未", QUEUE)
 
 

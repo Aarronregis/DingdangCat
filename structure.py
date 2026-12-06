@@ -152,6 +152,91 @@ def dayun_pillars(month_ganzhi, forward, count=12):
     return [JIAZI[(start + step * k) % 60] for k in range(1, count + 1)]
 
 
+# 日干查天乙。甲戊庚在丑未，乙己在子申，丙丁在亥酉，壬癸在卯巳，辛在寅午。
+TIANYI = {
+    "甲": "丑未", "戊": "丑未", "庚": "丑未",
+    "乙": "子申", "己": "子申",
+    "丙": "亥酉", "丁": "亥酉",
+    "辛": "寅午",
+    "壬": "卯巳", "癸": "卯巳",
+}
+# 日支所在三合局的驿马。寅午戌在申，亥卯未在巳，申子辰在寅，巳酉丑在亥。
+YIMA = {
+    "寅": "申", "午": "申", "戌": "申",
+    "亥": "巳", "卯": "巳", "未": "巳",
+    "申": "寅", "子": "寅", "辰": "寅",
+    "巳": "亥", "酉": "亥", "丑": "亥",
+}
+
+
+def exposed_gods(pillars):
+    """四柱天干相对日干的十神。日干本身不算。"""
+    day = pillars[2][0]
+    return [shishen(day, pillar[0]) for index, pillar in enumerate(pillars) if index != 2]
+
+
+def shangguan_jian_guan(pillars):
+    """伤官和正官都透在天干上。藏干不算，也不据此断吉凶。"""
+    gods = exposed_gods(pillars)
+    return "伤官" in gods and "正官" in gods
+
+
+def guansha_hunza(pillars):
+    """正官和七杀都透在天干上。藏干不算，也不据此断婚配。"""
+    gods = exposed_gods(pillars)
+    return "正官" in gods and "七杀" in gods
+
+
+def guiren_zuo_yima(pillars):
+    """日支取出的驿马，正好也是日干的天乙，而且这支出现在四柱里。
+
+    贵人按日干查，驿马按日支查。两样落在同一地支上，才叫坐。
+    """
+    day_stem = pillars[2][0]
+    day_branch = pillars[2][1]
+    horse = YIMA[day_branch]
+    if horse not in TIANYI[day_stem]:
+        return False
+    return any(pillar[1] == horse for pillar in pillars)
+
+
+def _yin_day(pillars):
+    return pillars[2][0] in "乙丁己辛癸"
+
+
+def shangguan_pei_yin(pillars):
+    """阴日主，天干同时有伤官和印。阳日主不算。不据此说生财或配印哪样更好。"""
+    if not _yin_day(pillars):
+        return False
+    gods = exposed_gods(pillars)
+    return "伤官" in gods and ("正印" in gods or "偏印" in gods)
+
+
+def cai_yin_bingjian(pillars):
+    """天干同时有财和印。正偏都算。不据此说贪财或人品。"""
+    gods = exposed_gods(pillars)
+    has_cai = "正财" in gods or "偏财" in gods
+    has_yin = "正印" in gods or "偏印" in gods
+    return has_cai and has_yin
+
+
+def tian_gan_liang_bijian(pillars):
+    """年、月、时三干里，比肩出现两次。不据此说性格。"""
+    return exposed_gods(pillars).count("比肩") >= 2
+
+
+def pattern_flags(pillars):
+    """已收录的盘面条件。真假只看四柱，不带断语。"""
+    return {
+        "伤官见官": shangguan_jian_guan(pillars),
+        "官杀混杂": guansha_hunza(pillars),
+        "贵人坐驿马": guiren_zuo_yima(pillars),
+        "伤官配印": shangguan_pei_yin(pillars),
+        "财印并见": cai_yin_bingjian(pillars),
+        "天干两比肩": tian_gan_liang_bijian(pillars),
+    }
+
+
 def qiyun_from_minutes(minutes):
     """三天折一年，一天折四个月，一个时辰折十天。按分钟算，余数舍去。
 

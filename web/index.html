@@ -100,21 +100,16 @@
     <div class="tabs" id="tabs" role="tablist"></div>
     <section class="panel" id="panel"></section>
 
-    <h2 id="rule-shangguan">现在只定第一条：伤官见官</h2>
+    <h2 id="rule-shangguan">已经裁过的六条</h2>
     <article class="rule">
-      <p><span class="verdict diff">建议先不收录</span> 状态仍是待议。梁湘润规则表里这个词有 18 条，这里只记前 8 个编号：R58、R71、R76、R146、R152、R216、R228、R240。</p>
-      <p>四个例子的推演稿里，梁湘润都没有打出这四个字。另一套在 1977-09-23 女命的日时总表里，癸亥日壬戌时那一行有这个词；这一盘的日柱是癸未，对上的癸未日壬戌时一行说的是刑和品级，不是伤官见官。</p>
-      <p>所以两边现在不是同一条规则。要收之前先定三件事：天干同时透出伤官和正官算不算；有印或财通关时还断不断；和另一套的句子是同一条，还是同名不同义。</p>
+      <p><span class="verdict same">已收录</span> 伤官见官：天干同时透出伤官和正官。日干自己不算，藏干不算。编号 R216、R240、R258。四个例子都没同时透出。不据此断凶。</p>
+      <p><span class="verdict same">已收录</span> 官杀混杂：天干同时透出正官和七杀。藏干不算。编号 R43、R69。四个例子都没有。不据此断婚配。</p>
+      <p><span class="verdict same">已收录</span> 贵人坐驿马：日干的天乙和日支的驿马是同一支，而且这支在四柱里。编号 R-XJ-01、R17、R-SP-049。四例里只有 1977-09-23 女命坐上：癸的天乙在卯巳，未的驿马在巳，年支正是巳。</p>
+      <p><span class="verdict same">已收录</span> 伤官配印：阴日主，天干同时有伤官和印。阳日主不算。编号 R147、R153。四例都没有。</p>
+      <p><span class="verdict same">已收录</span> 财印并见：天干同时有财和印。编号 R59、R91。四例里只有晚上 11 点半按辛亥日算上了：甲乙是财，戊是正印。</p>
+      <p><span class="verdict same">已收录</span> 天干两比肩：年、月、时里比肩至少两处。编号 R09。四例都没有。</p>
+      <p><span class="verdict diff">不收录</span> 应期、伤灾、何时走运何时倒霉。这三样要报年份、伤病或哪步运好。两边都没有可对上的算法，顺逆和起运岁数仍留在排盘里。</p>
     </article>
-
-    <h2>还没开的五条</h2>
-    <ol class="wait">
-      <li><strong>贵人坐驿马。</strong>先定「坐」是不是同一柱。梁湘润表里两词同时出现 8 条。</li>
-      <li><strong>官杀混杂。</strong>43 条，要按成格、破格、女命分开，不一次裁完。</li>
-      <li><strong>应期。</strong>先定说的是流年、大运，还是岁运并临。四例两边都没有打出这个词。</li>
-      <li><strong>伤灾。</strong>规则表里这个词只有 1 条。四例两边都没有打出。</li>
-      <li><strong>何时走运何时倒霉。</strong>起运岁数已经能算。还没定哪一步大运算顺、哪一个流年算背。</li>
-    </ol>
     <footer>排盘提交：梁湘润仓 3dcd30a，china-testing/bazi 33b1835。2026-12-06 下午（Asia/Shanghai）复跑。原书句子不抄进本页。</footer>
   </main>
   <script>
@@ -125,6 +120,7 @@
         title: "1984年11月12日 14:00，男",
         summary: "四柱相同。交运公历差两天。两边都提到伤官、官杀、贵人，都没有打出「伤官见官」。",
         same: true,
+        ours: "我们的条件：六条都是否。伤官见官、官杀混杂、贵人坐驿马、伤官配印、财印并见、天干两比肩。",
         note: "差的是节气钟点和折算到天还是到分钟，不是两套四柱。",
         lxr: {
           pillars: "甲子　乙亥　庚戌　癸未",
@@ -145,6 +141,7 @@
         title: "1977年9月23日 19:00，女",
         summary: "四柱相同。右边印出的「伤官见官」不在这一盘的日柱上。",
         same: true,
+        ours: "我们的条件：贵人坐驿马 是。巳同时是癸的天乙、未的驿马，年支又是巳。另外五条都是否。",
         note: "日柱是癸未、时柱是壬戌。右边日时总表里，对上的癸未日一行说刑和品级。癸亥日那一行才有伤官见官，那不是这一盘。",
         lxr: {
           pillars: "丁巳　己酉　癸未　壬戌",
@@ -165,6 +162,7 @@
         title: "1984年11月7日 13:20，男",
         summary: "四柱仍然相同，都是戌月。左边自己把这盘标成排盘失败。",
         same: true,
+        ours: "我们的条件：六条都是否。伤官见官、官杀混杂、贵人坐驿马、伤官配印、财印并见、天干两比肩。",
         note: "梁湘润把立冬算在约 13:32，另一套算在 13:45。13:20 不在这两点之间，所以月柱没有分成戌和亥。左边仍要求换软件复核，因为它自己的节气误差大约 15 分钟，而这一天距立冬只有 12 分钟。",
         lxr: {
           pillars: "甲子　甲戌　乙巳　癸未",
@@ -185,6 +183,7 @@
         title: "1984年11月12日 23:30，男",
         summary: "日柱不一样。右边的日柱和时干对不上，后面的句子跟着那组盘走。",
         same: false,
+        ours: "我们的条件：财印并见 是。辛日，甲乙是财，戊是正印。另外五条都是否。按左边辛亥日算。",
         note: "子时从晚上 11 点开始。左边 11 点换日：辛亥、戊子。若拖到午夜才换日，应是庚戌、丙子。右边打出庚戌、戊子，日柱用一种换日法，时干用另一种。这一页采用左边。传入右边的时刻是 23 时，分被丢掉。",
         lxr: {
           pillars: "甲子　乙亥　辛亥　戊子",
@@ -241,6 +240,7 @@
       pair.appendChild(column("梁湘润项目", item.lxr, false));
       pair.appendChild(column("八字项目 china-testing", item.cn, !item.same));
       panel.appendChild(pair);
+      panel.appendChild(el("p", item.ours, "note"));
       panel.appendChild(el("p", item.note, "note"));
       Array.prototype.forEach.call(tabs.children, function (button) {
         button.setAttribute("aria-selected", button.dataset.id === id ? "true" : "false");

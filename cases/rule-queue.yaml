@@ -1,6 +1,7 @@
-# 排盘已经验证。这里开始才是要讨论的断语。一次只开一个 id。
+# 排盘已经验证。这里记的是已经裁过的盘面条件。
 # 条数来自梁湘润仓 data/rules.csv 的命中行，只记 ID，不抄规则正文。
 # china-testing/bazi 没有规则 ID，对应句子留在原仓，不摘进本文件。
+# 已收录的三条在 structure.py 里可以算真假。不收录的三条不进函数。
 meta:
   source_repo: https://github.com/watchkd/liangxiangrun-bazi
   source_commit: 3dcd30a9ff0fe21b325826c5c2a5ae0ba18e990e
@@ -11,23 +12,25 @@ items:
   - id: Q-shangguan-jian-guan
     topic: 伤官见官
     order: 1
-    status: 待议
+    status: 已收录
+    decision: 天干同时透出伤官和正官才算。日干自己不算，藏干不算。不据此断凶，也不要求用财通关。
     lxr_rule_count: 18
-    lxr_rule_ids: [R58, R71, R76, R146, R152, R216, R228, R240]
-    lxr_rule_ids_note: 上列是命中的前 8 个 ID，其余 10 个讨论到这一题时再按同一关键词补全
+    lxr_rule_ids: [R216, R240, R258]
+    lxr_rule_ids_note: 关键词命中 18 条。真正把条件写成「伤官与正官同见」的是这 3 个编号。R146、R152 说的是食神合正官，不是这一条。
     ask:
       - 见到伤官和正官，这条规则断的是什么事
       - 有哪些例外可以不按凶断
       - 和另一仓的句子是同一条，还是同名不同义
-    finding: 2026-12-06 用两边的程序跑了账上四例。梁湘润推演稿里没有打出「伤官见官」。china-testing 在 1977-09-23 女命的日时总表里，癸亥日壬戌时那一行有这个词；本盘日柱是癸未，对上的癸未日壬戌时一行说的是刑和品级。四例目前对不上同一条规则，建议先不收录。
+    finding: 2026-12-06 用两边的程序跑了账上四例，四例天干都没有同时透出伤官和正官。china-testing 在 1977-09-23 女命的日时总表里，癸亥日壬戌时那一行有这个词；本盘日柱是癸未，对上的一行不说伤官见官。所以不把日时句子收成这条规则。
 
   - id: Q-guiren-yima
     topic: 贵人坐驿马
     order: 2
-    status: 待议
+    status: 已收录
+    decision: 坐指定同一地支。日干查出的天乙，和日支查出的驿马，是同一支，而且这支在四柱里。不据此断迁移或贵人帮忙。
     lxr_rule_count: 8
-    lxr_rule_ids: [R61, R178, R187, R229, R-SZ-049, R-XJ-01, R-JC-07, R-XC-006]
-    lxr_rule_ids_note: 这 8 条是同一行里同时出现「贵人」和「驿马」。贵人单独 31 条，驿马单独 17 条。讨论前先定「坐」是不是同柱
+    lxr_rule_ids: [R-XJ-01, R17, R-SP-049]
+    lxr_rule_ids_note: 查表规定在 R-XJ-01：天乙用日干，驿马用日支。驿马的支位按 R17、R-SP-049 的三合取法。同句里两个词一起出现的旧名单不再当作这一条。
     ask:
       - 贵人、驿马各按哪张表起
       - 同柱、相邻、岁运再见，断语是否相同
@@ -35,10 +38,11 @@ items:
   - id: Q-guansha-hunza
     topic: 官杀混杂
     order: 3
-    status: 待议
+    status: 已收录
+    decision: 天干同时透出正官和七杀才算。藏干不算。男女都只记「并见」，不据此断婚配或换人。
     lxr_rule_count: 43
-    lxr_rule_ids: [R43, R69, R76, R77, R78, R84, R173, R204]
-    lxr_rule_ids_note: 前 8 个 ID。这一题条数多，讨论时按「成格 / 破格 / 女命」分开，不一次裁完 43 条
+    lxr_rule_ids: [R43, R69, R77]
+    lxr_rule_ids_note: 关键词远多过这三条。R77 写明男女都只看并见，不能见了就断凶。R43、R69 还写明不能见了就断离婚。成格、破格、通关不另收。
     ask:
       - 天干同时透官和杀，算不算混杂
       - 藏干里的官杀算不算
@@ -47,7 +51,8 @@ items:
   - id: Q-yingqi
     topic: 应期
     order: 4
-    status: 待议
+    status: 不收录
+    decision: 不收「哪一年会应事」。四例两边都没有打出应期。R-XC-047 把合的柱位映射到年龄段，那是另一件事，也不拿来报年份。
     lxr_rule_count: 7
     lxr_rule_ids: [R33, R195, R196, R240, R-MF-018, R-JC-05, R-XC-047]
     ask:
@@ -57,7 +62,8 @@ items:
   - id: Q-shangzai
     topic: 伤灾
     order: 5
-    status: 待议
+    status: 不收录
+    decision: 不收伤病、血光、刀刃。R-SP-041 以及血光相关编号只留在原表，不进入我们的条件。
     lxr_rule_count: 1
     lxr_rule_ids: [R-SP-041]
     lxr_rule_ids_note: 规则表里「伤灾」这个词只有 1 条。讨论范围含同一张表里的「灾」22 条、「血光」6 条，开题时再列 ID
@@ -68,8 +74,32 @@ items:
   - id: Q-luck-timing
     topic: 何时走运何时倒霉
     order: 6
-    status: 待议
+    status: 不收录
+    decision: 顺逆、起运岁数、大运干支已经在排盘里。哪一步算走运、哪一年算倒霉，没有可对上的算法，不收。
     lxr_rule_ids_note: 这不是单条规则。起运岁数和大运干支已经在排盘层验证。这一题只讨论哪一步大运、哪一个流年算顺、哪一个算背，以及凭哪条规则这么说
     ask:
       - 判断走运倒霉时，用的是原局喜忌，还是岁运刑冲
       - 和应期怎么分工，避免同一年给出两套相反断语
+
+  - id: Q-shangguan-pei-yin
+    topic: 伤官配印
+    order: 7
+    status: 已收录
+    decision: 日主是阴干，天干同时有伤官和印（正印或偏印）才算。阳日主不算。不据此说配印比生财好。
+    lxr_rule_ids: [R147, R153]
+    lxr_rule_ids_note: 两条都把阳日主排除在这个名字之外。
+
+  - id: Q-cai-yin
+    topic: 财印并见
+    order: 8
+    status: 已收录
+    decision: 天干同时有财和印才算。正偏都算，藏干不算。不据此说贪财或人品。
+    lxr_rule_ids: [R59, R91]
+    lxr_rule_ids_note: R59 的题目写在女命下，R91 不限性别。我们只记并见，不分男女。
+
+  - id: Q-liang-bijian
+    topic: 天干两比肩
+    order: 9
+    status: 已收录
+    decision: 年、月、时三干里比肩至少两处才算。不据此说性格。
+    lxr_rule_ids: [R09]
