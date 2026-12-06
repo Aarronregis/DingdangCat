@@ -47,6 +47,19 @@
     });
   }
 
+  function guanshaMonthHour(pillars) {
+    const day = pillars[2][0];
+    const pair = [shishen(day, pillars[1][0]), shishen(day, pillars[3][0])];
+    return pair.indexOf("正官") >= 0 && pair.indexOf("七杀") >= 0;
+  }
+
+  function yimaSeen(pillars, source) {
+    const horses = source === "day"
+      ? [YIMA[pillars[2][1]]]
+      : [YIMA[pillars[0][1]], YIMA[pillars[2][1]]];
+    return pillars.some(function (pillar) { return horses.indexOf(pillar[1]) >= 0; });
+  }
+
   function patternFlags(pillars) {
     if (pillars.length !== 4 || pillars.some(function (pillar) { return !pillarOk(pillar); })) {
       throw new Error("pillar");
@@ -68,5 +81,11 @@
     };
   }
 
-  return { patternFlags: patternFlags, pillarOk: pillarOk, exposedGods: exposedGods };
+  return {
+    patternFlags: patternFlags,
+    pillarOk: pillarOk,
+    exposedGods: exposedGods,
+    guanshaMonthHour: guanshaMonthHour,
+    yimaSeen: yimaSeen
+  };
 });

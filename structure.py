@@ -225,6 +225,31 @@ def tian_gan_liang_bijian(pillars):
     return exposed_gods(pillars).count("比肩") >= 2
 
 
+def guansha_month_hour(pillars):
+    """月干和时干恰好一个正官、一个七杀。
+
+    梁湘润程序里这条和「任意两干都算」不是同一个判定。
+    """
+    day = pillars[2][0]
+    pair = {shishen(day, pillars[1][0]), shishen(day, pillars[3][0])}
+    return pair == {"正官", "七杀"}
+
+
+def yima_seen(pillars, source):
+    """驿马这支是否出现在四柱里。
+
+    day：只按日支取，和查表规定一致。
+    year_or_day：年支或日支取到都算，和他们的起例函数一致。
+    """
+    if source == "day":
+        horses = {YIMA[pillars[2][1]]}
+    elif source == "year_or_day":
+        horses = {YIMA[pillars[0][1]], YIMA[pillars[2][1]]}
+    else:
+        raise ValueError(source)
+    return any(pillar[1] in horses for pillar in pillars)
+
+
 def pattern_flags(pillars):
     """已收录的盘面条件。真假只看四柱，不带断语。"""
     return {

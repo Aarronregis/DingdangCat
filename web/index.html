@@ -149,6 +149,15 @@
       <p><span class="verdict same">已收录</span> 天干两比肩：年、月、时里比肩至少两处。编号 R09。四例都没有。</p>
       <p><span class="verdict diff">不收录</span> 应期、伤灾、何时走运何时倒霉。这三样要报年份、伤病或哪步运好。两边都没有可对上的算法，顺逆和起运岁数仍留在排盘里。</p>
     </article>
+
+    <h2 id="holes">对打之后露出的漏洞</h2>
+    <article class="rule">
+      <p><span class="verdict diff">写宽了</span> 官杀混杂。我们把年、月、时任意两干都算上。他们的程序另有一条只看月干和时干，恰好一官一杀。一万种天干组合里，两种都算是的有 200 种，只有我们算是的有 340 种。庚子、甲寅、甲午、辛亥：年干七杀，时干正官，月干是比肩。我们为是，月时那条为否。</p>
+      <p><button type="button" class="fill-hole" data-pillars="庚子 甲寅 甲午 辛亥">把这盘填进上面</button></p>
+      <p><span class="verdict diff">两套取法</span> 驿马。查表按日支取。他们的起例函数按年支或日支，取到并且四柱里有这支就算有马。固定种子抽 8000 盘，只按日支有马的 1861 盘，年支或日支有马的 2969 盘，其中 1108 盘只有年支这条取得到。壬戌、丙申、丁丑、丙寅：年支戌的马在申，月支就是申；日支丑的马在亥，四柱没有亥。起例函数判有马，只查日支判没有。贵人坐驿马还要这支同时是日干的天乙，这一盘也是否。</p>
+      <p><button type="button" class="fill-hole" data-pillars="壬戌 丙申 丁丑 丙寅">把这盘填进上面</button></p>
+      <p><span class="verdict diff">没有对上的函数</span> 伤官见官、伤官配印、财印并见、贵人坐驿马。梁湘润仓能执行的判定器里没有这四个名字。伤官见官若把地支本气也算进去，甲申、癸酉、己丑、乙巳 天干并没有同时透出，本气却能把两个十神凑齐。china-testing 不返回真假，只在日时句子里出现这些词，邻行也会被数进去。</p>
+    </article>
     <footer>排盘提交：梁湘润仓 3dcd30a，china-testing/bazi 33b1835。2026-12-06 下午（Asia/Shanghai）复跑。原书句子不抄进本页。</footer>
   </main>
   <script src="flags.js"></script>
@@ -331,11 +340,31 @@
         chips.appendChild(el("span", name + (on ? " · 是" : " · 否"), "chip " + (on ? "on" : "")));
       });
       out.appendChild(chips);
+      const notes = [];
+      if (flags["官杀混杂"] !== BaziFlags.guanshaMonthHour(pillars)) {
+        notes.push("官杀混杂两种读法不一致：任意两干为" + (flags["官杀混杂"] ? "是" : "否") + "，月干和时干为" + (BaziFlags.guanshaMonthHour(pillars) ? "是" : "否") + "。");
+      }
+      const byDay = BaziFlags.yimaSeen(pillars, "day");
+      const byEither = BaziFlags.yimaSeen(pillars, "year_or_day");
+      if (byDay !== byEither) {
+        notes.push("驿马两种取法不一致：只查日支为" + (byDay ? "有" : "无") + "，年支或日支为" + (byEither ? "有" : "无") + "。");
+      }
+      notes.forEach(function (text) { out.appendChild(el("p", text)); });
     }
 
     document.getElementById("check-form").addEventListener("submit", function (event) {
       event.preventDefault();
       runCheck();
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".fill-hole"), function (button) {
+      button.addEventListener("click", function () {
+        const parts = button.dataset.pillars.split(/\s+/);
+        ["year", "month", "day", "hour"].forEach(function (name, index) {
+          document.querySelector("#check-form [name=" + name + "]").value = parts[index];
+        });
+        runCheck();
+        document.getElementById("join").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
     });
     runCheck();
   </script>

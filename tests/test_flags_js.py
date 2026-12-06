@@ -5,7 +5,7 @@ import subprocess
 import unittest
 from pathlib import Path
 
-from structure import pattern_flags
+from structure import guansha_month_hour, pattern_flags, yima_seen
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,6 +44,28 @@ class FlagsJsTest(unittest.TestCase):
         ]
         for pillars in charts:
             self.assertEqual(js_flags(pillars), pattern_flags(pillars), pillars)
+
+    def test_alternate_readings_match_python(self):
+        script = (
+            "const f=require('./web/flags.js');"
+            "const p=process.argv[1].split(',');"
+            "process.stdout.write(JSON.stringify({"
+            "month:f.guanshaMonthHour(p),"
+            "day:f.yimaSeen(p,'day'),"
+            "either:f.yimaSeen(p,'year_or_day')"
+            "}))"
+        )
+        charts = [
+            ["庚子", "甲寅", "甲午", "辛亥"],
+            ["壬戌", "丙申", "丁丑", "丙寅"],
+            ["丁巳", "己酉", "癸未", "壬戌"],
+        ]
+        for pillars in charts:
+            raw = subprocess.check_output(["node", "-e", script, ",".join(pillars)], cwd=ROOT, text=True)
+            got = json.loads(raw)
+            self.assertEqual(got["month"], guansha_month_hour(pillars))
+            self.assertEqual(got["day"], yima_seen(pillars, "day"))
+            self.assertEqual(got["either"], yima_seen(pillars, "year_or_day"))
 
 
 if __name__ == "__main__":
