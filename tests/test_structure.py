@@ -9,10 +9,17 @@ from structure import (
     dayun_forward,
     dayun_pillars,
     four_pillars,
+    cai_yin_bingjian,
+    guansha_hunza,
+    guiren_zuo_yima,
     hour_pillar,
     month_pillar,
+    pattern_flags,
     pillar_shishen,
     qiyun_from_minutes,
+    shangguan_jian_guan,
+    shangguan_pei_yin,
+    tian_gan_liang_bijian,
     shishen,
     year_pillar,
 )
@@ -148,6 +155,40 @@ class StructureRulesTest(unittest.TestCase):
         self.assertEqual(shishen("甲", "癸"), "正印")
         self.assertEqual(shishen("庚", "未"), "正印")
         self.assertEqual(shishen("庚", "戌"), "偏印")
+
+    def test_collected_patterns_are_stem_or_branch_checks(self):
+        # 甲日：丁为伤官，辛为正官，庚为七杀。藏在酉里的辛不算见官。
+        self.assertTrue(shangguan_jian_guan(["辛巳", "丙寅", "甲子", "丁卯"]))
+        self.assertTrue(guansha_hunza(["辛巳", "庚寅", "甲子", "丁卯"]))
+        self.assertFalse(shangguan_jian_guan(["乙丑", "丙寅", "甲子", "丁酉"]))
+        self.assertFalse(guansha_hunza(["乙丑", "丙寅", "甲子", "丁酉"]))
+        # 癸日天乙在卯巳，未的驿马在巳。巳出现才算坐。
+        self.assertTrue(guiren_zuo_yima(["丁巳", "己酉", "癸未", "壬戌"]))
+        self.assertFalse(guiren_zuo_yima(["丁亥", "己酉", "癸未", "壬戌"]))
+        # 账上四例：只有 1977-09-23 这一盘坐上了。
+        flags = [
+            pattern_flags(["甲子", "乙亥", "庚戌", "癸未"]),
+            pattern_flags(["丁巳", "己酉", "癸未", "壬戌"]),
+            pattern_flags(["甲子", "甲戌", "乙巳", "癸未"]),
+            pattern_flags(["甲子", "乙亥", "辛亥", "戊子"]),
+        ]
+        self.assertEqual(
+            [item["贵人坐驿马"] for item in flags],
+            [False, True, False, False],
+        )
+        self.assertTrue(all(not item["伤官见官"] and not item["官杀混杂"] for item in flags))
+        # 乙为阴日：丙是伤官，壬是正印，才算配印。甲日同样两神出现也不算。
+        self.assertTrue(shangguan_pei_yin(["壬子", "丙寅", "乙卯", "甲辰"]))
+        self.assertFalse(shangguan_pei_yin(["癸亥", "丁卯", "甲子", "乙丑"]))
+        self.assertTrue(cai_yin_bingjian(["甲子", "乙亥", "辛亥", "戊子"]))
+        self.assertFalse(cai_yin_bingjian(["甲子", "乙亥", "庚戌", "癸未"]))
+        self.assertTrue(tian_gan_liang_bijian(["甲子", "甲寅", "甲辰", "乙巳"]))
+        self.assertFalse(tian_gan_liang_bijian(["甲子", "丙寅", "甲辰", "乙巳"]))
+        self.assertEqual(
+            [item["财印并见"] for item in flags],
+            [False, False, False, True],
+        )
+        self.assertTrue(all(not item["伤官配印"] and not item["天干两比肩"] for item in flags))
 
     def test_qiyun_unit_conversion(self):
         self.assertEqual(qiyun_from_minutes(3 * 24 * 60), (1, 0, 0))

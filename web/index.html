@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>两套排盘对照</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect fill='%237c2d2d' width='16' height='16'/%3E%3C/svg%3E">
+  <title>两套排盘对照</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect fill='%237c2d2d' width='16' height='16'/%3E%3C/svg%3E">
   <style>
     :root {
       --paper: #f3ecdf;
@@ -30,8 +30,9 @@
     main { max-width: 980px; margin: 0 auto; padding: 28px 18px 64px; }
     h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 8px; font-weight: 650; }
     h2 { font-size: 1.25rem; margin: 36px 0 10px; }
+    h3 { font-size: 1.05rem; margin: 0 0 8px; }
     p { margin: 0 0 12px; }
-    .lede { color: var(--muted); max-width: 40em; }
+    .lede { color: var(--muted); max-width: 42em; }
     .banner {
       margin: 18px 0 8px;
       padding: 14px 16px;
@@ -67,108 +68,200 @@
     }
     .verdict.same { background: var(--same-bg); color: var(--same); }
     .verdict.diff { background: var(--diff-bg); color: var(--diff); }
-    table { width: 100%; border-collapse: collapse; margin: 12px 0 18px; }
-    th, td { text-align: left; vertical-align: top; padding: 10px 8px; border-top: 1px solid var(--line); }
-    th { color: var(--muted); font-weight: 600; width: 22%; }
-    .mark { font-size: 0.85rem; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0 18px; }
+    .col { border: 1px solid var(--line); padding: 12px 12px 4px; background: #fff; }
+    .col.diff { background: #fff7f2; }
+    .pillars { font-size: 1.15rem; letter-spacing: 0.04em; margin: 0 0 8px; }
+    .meta { color: var(--muted); font-size: 0.92rem; margin: 0 0 8px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+    .chip { font-size: 0.8rem; padding: 2px 8px; border-radius: 999px; background: #f4efe6; color: var(--muted); }
+    .chip.on { background: var(--same-bg); color: var(--same); }
+    .chip.warn { background: var(--diff-bg); color: var(--diff); }
     .note { color: var(--muted); }
     ol { padding-left: 1.2em; }
     li { margin: 0 0 10px; }
     li strong { font-weight: 650; }
+    .rule {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      padding: 14px 16px 6px;
+    }
+    .wait { color: var(--muted); }
+    form.check {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: end;
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 14px 16px;
+    }
+    form.check label { display: grid; gap: 4px; font-size: 0.92rem; color: var(--muted); }
+    form.check input {
+      font: inherit;
+      color: var(--ink);
+      width: 5.2em;
+      padding: 6px 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+    form.check button, .use-pillars {
+      font: inherit;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--paper);
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+    .use-pillars { margin-top: 8px; }
+    #check-out { margin-top: 12px; }
     footer { margin-top: 28px; color: var(--muted); font-size: 0.92rem; }
+    @media (max-width: 720px) { .pair { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <main>
-    <h1>两套排盘，并排看</h1>
-    <p class="lede">左边是梁湘润那套，右边是另一套八字排盘。下面四个例子都已经按固定规则验过：年看立春，月看节气，日柱按时辰，十神看日干。点一个时间就能看它们哪里一样、哪里不一样。</p>
+    <h1>两个项目，并排看效果</h1>
+    <p class="lede">左边是梁湘润那套程序当场排出的盘，右边是 china-testing/bazi。点一个时间，看四柱一样不一样，以及排完盘之后各自还会做什么。断语正文留在原仓库，这页只记有没有打出队列里的词。</p>
     <div class="banner" id="banner"></div>
     <div class="tabs" id="tabs" role="tablist"></div>
     <section class="panel" id="panel"></section>
 
-    <h2>这两套在算什么</h2>
-    <p>四柱和十神不是要讨论的题目。两边在普通时辰上算出来的盘是一样的。真正还没谈的，是盘算完之后的断语。</p>
+    <h2 id="join">你来对一盘</h2>
+    <p class="lede">输入四柱。六条条件在你自己的浏览器里现算，字不送出这页。上面四例是两个项目已经跑完的结果；梁湘润和 china-testing 的程序不在这页里重跑。</p>
+    <form class="check" id="check-form">
+      <label>年柱 <input name="year" maxlength="2" autocomplete="off" value="丁巳"></label>
+      <label>月柱 <input name="month" maxlength="2" autocomplete="off" value="己酉"></label>
+      <label>日柱 <input name="day" maxlength="2" autocomplete="off" value="癸未"></label>
+      <label>时柱 <input name="hour" maxlength="2" autocomplete="off" value="壬戌"></label>
+      <button type="submit">看这六条</button>
+    </form>
+    <div id="check-out" aria-live="polite"></div>
 
-    <h2>下一步才要谈的</h2>
-    <ol>
-      <li><strong>伤官见官。</strong>盘里同时有伤官和正官时，断什么，什么情况下不按凶断。</li>
-      <li><strong>贵人坐驿马。</strong>先定「坐」是不是同一柱，再看断迁移还是断贵人。</li>
-      <li><strong>官杀混杂。</strong>天干同时有官和杀算不算，藏在地支里的算不算，有通关时怎么改口。</li>
-      <li><strong>应期。</strong>说的是哪一年会应事，还是只说一段大运。</li>
-      <li><strong>伤灾。</strong>哪些组合才允许说到伤病，证据不够的不许下结论。</li>
-      <li><strong>什么时候走运、什么时候倒霉。</strong>起运岁数已经能算。还没定的是哪一步大运、哪一个流年算顺、哪一个算背。</li>
-    </ol>
-    <footer>这页只放已经算过的对照。两套程序的书和长篇断语不在这里。</footer>
+    <h2 id="rule-shangguan">已经裁过的六条</h2>
+    <article class="rule">
+      <p><span class="verdict same">已收录</span> 伤官见官：天干同时透出伤官和正官。日干自己不算，藏干不算。编号 R216、R240、R258。四个例子都没同时透出。不据此断凶。</p>
+      <p><span class="verdict same">已收录</span> 官杀混杂：天干同时透出正官和七杀。藏干不算。编号 R43、R69。四个例子都没有。不据此断婚配。</p>
+      <p><span class="verdict same">已收录</span> 贵人坐驿马：日干的天乙和日支的驿马是同一支，而且这支在四柱里。编号 R-XJ-01、R17、R-SP-049。四例里只有 1977-09-23 女命坐上：癸的天乙在卯巳，未的驿马在巳，年支正是巳。</p>
+      <p><span class="verdict same">已收录</span> 伤官配印：阴日主，天干同时有伤官和印。阳日主不算。编号 R147、R153。四例都没有。</p>
+      <p><span class="verdict same">已收录</span> 财印并见：天干同时有财和印。编号 R59、R91。四例里只有晚上 11 点半按辛亥日算上了：甲乙是财，戊是正印。</p>
+      <p><span class="verdict same">已收录</span> 天干两比肩：年、月、时里比肩至少两处。编号 R09。四例都没有。</p>
+      <p><span class="verdict diff">不收录</span> 应期、伤灾、何时走运何时倒霉。这三样要报年份、伤病或哪步运好。两边都没有可对上的算法，顺逆和起运岁数仍留在排盘里。</p>
+    </article>
+
+    <h2 id="holes">对打之后露出的漏洞</h2>
+    <article class="rule">
+      <p><span class="verdict diff">写宽了</span> 官杀混杂。我们把年、月、时任意两干都算上。他们的程序另有一条只看月干和时干，恰好一官一杀。一万种天干组合里，两种都算是的有 200 种，只有我们算是的有 340 种。庚子、甲寅、甲午、辛亥：年干七杀，时干正官，月干是比肩。我们为是，月时那条为否。</p>
+      <p><button type="button" class="fill-hole" data-pillars="庚子 甲寅 甲午 辛亥">把这盘填进上面</button></p>
+      <p><span class="verdict diff">两套取法</span> 驿马。查表按日支取。他们的起例函数按年支或日支，取到并且四柱里有这支就算有马。固定种子抽 8000 盘，只按日支有马的 1861 盘，年支或日支有马的 2969 盘，其中 1108 盘只有年支这条取得到。壬戌、丙申、丁丑、丙寅：年支戌的马在申，月支就是申；日支丑的马在亥，四柱没有亥。起例函数判有马，只查日支判没有。贵人坐驿马还要这支同时是日干的天乙，这一盘也是否。</p>
+      <p><button type="button" class="fill-hole" data-pillars="壬戌 丙申 丁丑 丙寅">把这盘填进上面</button></p>
+      <p><span class="verdict diff">没有对上的函数</span> 伤官见官、伤官配印、财印并见、贵人坐驿马。梁湘润仓能执行的判定器里没有这四个名字。伤官见官若把地支本气也算进去，甲申、癸酉、己丑、乙巳 天干并没有同时透出，本气却能把两个十神凑齐。china-testing 不返回真假，只在日时句子里出现这些词，邻行也会被数进去。</p>
+    </article>
+
+    <h2 id="union">超集：两边会算的都留下</h2>
+    <article class="rule">
+      <p>不是只留两边重合的那一层。一份盘同时给出十神和藏干、纳音、旬空、十二长生、冲合刑害破、两套五行（藏干计字，以及天干 5 分、地支按权重、月支再算一次）、年支月支日支日干四套神煞。文昌两套表、天乙两套表都留着。49 条起例每一条都有状态：命中、不成立、缺料、待人工、原文待核、仅记录。断语句子不写进来。</p>
+      <p>1984-11-12 14:00：分数木 17、火 3、土 10、金 7、水 23。计字木 4、火 2、土 2、金 2、水 3。神煞落到寡宿、大耗、天德、月德、华盖、劫煞、文昌、红艳、天乙。49 条里命中 R-SP-035、R-SP-044。</p>
+      <p>1977-09-23 19:00：49 条里命中 9 条，其中有驿马起例 R-SP-049。天乙落在年支。</p>
+      <p>1984-11-07 13:20：命中 R-SP-008、R-SP-009、R-SP-033。</p>
+      <p>1984-11-12 23:30，按辛亥日：命中 R-SP-024、R-SP-027、R-SP-030、R-SP-044。月支和日支自刑。</p>
+    </article>
+    <footer>排盘提交：梁湘润仓 3dcd30a，china-testing/bazi 33b1835。2026-12-06 下午（Asia/Shanghai）复跑。原书句子不抄进本页。</footer>
   </main>
+  <script src="flags.js"></script>
   <script>
     const cases = [
       {
         id: "afternoon",
         label: "11月12日 下午2点",
         title: "1984年11月12日 14:00，男",
-        summary: "四柱、十神、第一步大运都相同。起运的公历日期差两天。",
-        rows: [
-          ["四柱", "甲子　乙亥　庚戌　癸未", "甲子　乙亥　庚戌　癸未", true],
-          ["十神（天干）", "偏财、正财、日主、伤官", "偏财、正财、日主、伤官", true],
-          ["十神（地支）", "伤官、食神、偏印、正印", "伤官、食神、偏印、正印", true],
-          ["大运方向", "顺排", "顺排", true],
-          ["第一步大运", "丙子", "丙子", true],
-          ["交运", "1993年2月3日，虚岁 10", "1993年2月1日，虚岁 10", false]
-        ],
-        note: "差的是节气钟点，以及把时间折成岁数时算到分钟还是算到时辰。不是两套不同的四柱。"
+        summary: "四柱相同。交运公历差两天。两边都提到伤官、官杀、贵人，都没有打出「伤官见官」。",
+        same: true,
+        ours: "我们的条件：六条都是否。伤官见官、官杀混杂、贵人坐驿马、伤官配印、财印并见、天干两比肩。",
+        note: "差的是节气钟点和折算到天还是到分钟，不是两套四柱。",
+        lxr: {
+          pillars: "甲子　乙亥　庚戌　癸未",
+          meta: "十神：偏财、正财、日主、伤官。地支：伤官、食神、偏印、正印。顺排，第一步丙子。交运 1993-02-03。",
+          effect: "排盘通过。接着按十项优先、最要紧的一处、用神、六亲、大运、流年写一稿。",
+          chips: [["伤官", "on"], ["官杀", "on"], ["贵人", "on"], ["驿马", "off"], ["伤官见官", "off"]]
+        },
+        cn: {
+          pillars: "甲子　乙亥　庚戌　癸未",
+          meta: "十神简称：才、财、日主、伤。地支：伤、食、枭、印。顺排，第一步丙子。上运 1993-02-01。",
+          effect: "四柱与左边相同。接着印五行分数、冲合刑、神煞、大运，并按日时去对古书句子。格局行留着食伤生财、伤官配印等空位。",
+          chips: [["伤官", "on"], ["官杀", "on"], ["贵人", "on"], ["驿马", "on"], ["伤官见官", "off"]]
+        }
       },
       {
         id: "evening",
         label: "9月23日 晚上7点",
         title: "1977年9月23日 19:00，女",
-        summary: "四柱、十神、第一步大运都相同。起运的公历日期差三天。",
-        rows: [
-          ["四柱", "丁巳　己酉　癸未　壬戌", "丁巳　己酉　癸未　壬戌", true],
-          ["十神（天干）", "偏财、七杀、日主、劫财", "偏财、七杀、日主、劫财", true],
-          ["十神（地支）", "正财、偏印、七杀、正官", "正财、偏印、七杀、正官", true],
-          ["大运方向", "顺排", "顺排", true],
-          ["第一步大运", "庚戌", "庚戌", true],
-          ["交运", "1982年9月15日，虚岁 6", "1982年9月12日，虚岁 6", false]
-        ],
-        note: "女命、丁年，两边都是顺排。日期差的原因和上一例相同。"
+        summary: "四柱相同。右边印出的「伤官见官」不在这一盘的日柱上。",
+        same: true,
+        ours: "我们的条件：贵人坐驿马 是。巳同时是癸的天乙、未的驿马，年支又是巳。另外五条都是否。",
+        note: "日柱是癸未、时柱是壬戌。右边日时总表里，对上的癸未日一行说刑和品级。癸亥日那一行才有伤官见官，那不是这一盘。",
+        lxr: {
+          pillars: "丁巳　己酉　癸未　壬戌",
+          meta: "十神：偏财、七杀、日主、劫财。地支：正财、偏印、七杀、正官。顺排，第一步庚戌。交运 1982-09-15。",
+          effect: "排盘通过。推演稿提到官杀、贵人、驿马，没有提到伤官。",
+          chips: [["伤官", "off"], ["官杀", "on"], ["贵人", "on"], ["驿马", "on"], ["伤官见官", "off"]]
+        },
+        cn: {
+          pillars: "丁巳　己酉　癸未　壬戌",
+          meta: "十神与左边同一套。顺排，第一步庚戌。上运 1982-09-12。",
+          effect: "四柱与左边相同。格局行写着伤官配印为最佳。日时总表把壬戌时的各日都印了出来。",
+          chips: [["伤官", "on"], ["官杀", "on"], ["贵人", "on"], ["驿马", "on"], ["伤官见官", "warn"]]
+        }
       },
       {
         id: "near-term",
         label: "立冬旁边 下午1点20",
         title: "1984年11月7日 13:20，男",
-        summary: "这一天靠近立冬。两边的四柱仍然相同，都是戌月。",
-        rows: [
-          ["四柱", "甲子　甲戌　乙巳　癸未", "甲子　甲戌　乙巳　癸未", true],
-          ["十神（天干）", "劫财、劫财、日主、偏印", "劫财、劫财、日主、偏印", true],
-          ["十神（地支）", "偏印、正财、伤官、偏财", "偏印、正财、伤官、偏财", true],
-          ["大运方向", "顺排", "顺排", true],
-          ["第一步大运", "乙亥", "乙亥", true],
-          ["交运", "1984年11月8日，虚岁 1", "1984年11月7日，虚岁 1", false]
-        ],
-        note: "梁湘润这套把立冬算在约 13:32，另一套算在 13:45。只有出生时间落在这两点之间，月柱才会一个是戌月、一个是亥月。13:20 不在这 13 分钟里。"
+        summary: "四柱仍然相同，都是戌月。左边自己把这盘标成排盘失败。",
+        same: true,
+        ours: "我们的条件：六条都是否。伤官见官、官杀混杂、贵人坐驿马、伤官配印、财印并见、天干两比肩。",
+        note: "梁湘润把立冬算在约 13:32，另一套算在 13:45。13:20 不在这两点之间，所以月柱没有分成戌和亥。左边仍要求换软件复核，因为它自己的节气误差大约 15 分钟，而这一天距立冬只有 12 分钟。",
+        lxr: {
+          pillars: "甲子　甲戌　乙巳　癸未",
+          meta: "十神：劫财、劫财、日主、偏印。地支：偏印、正财、伤官、偏财。顺排，第一步乙亥。交运 1984-11-08。",
+          effect: "四柱算出来了，校验没有过。程序写明月柱须复核，不把这盘当成已经核完的盘。",
+          chips: [["伤官", "on"], ["官杀", "on"], ["贵人", "on"], ["驿马", "off"], ["伤官见官", "off"]]
+        },
+        cn: {
+          pillars: "甲子　甲戌　乙巳　癸未",
+          meta: "十神与左边同一套。顺排，第一步乙亥。上运 1984-11-07。传入的时刻是 13 时，分被丢掉。",
+          effect: "程序照常往下印神煞、大运和古书句子，没有因为靠近立冬而停下来。",
+          chips: [["伤官", "on"], ["官杀", "on"], ["贵人", "on"], ["驿马", "on"], ["伤官见官", "off"]]
+        }
       },
       {
         id: "late",
         label: "晚上 11 点半",
         title: "1984年11月12日 23:30，男",
-        summary: "日柱不一样。左边按晚上 11 点换日，右边的日柱和时干对不上。",
-        rows: [
-          ["四柱", "甲子　乙亥　辛亥　戊子", "甲子　乙亥　庚戌　戊子", false],
-          ["十神（天干）", "正财、偏财、日主辛、正印", "偏财、正财、日主庚、偏印", false],
-          ["十神（地支）", "食神、伤官、伤官、食神", "伤官、食神、偏印、伤官", false],
-          ["大运方向", "顺排", "顺排", true],
-          ["第一步大运", "丙子", "丙子", true],
-          ["交运", "1992年12月16日，虚岁 9", "1992年12月22日，虚岁 9", false]
-        ],
-        note: "子时从晚上 11 点开始。换日如果从 11 点算，日柱是辛亥、时柱是戊子。如果拖到午夜才换日，日柱应是庚戌、时柱应是丙子。右边打出庚戌配戊子，前一种日柱、后一种时干，两种算法都不是。这一页采用左边：11 点换日。"
+        summary: "日柱不一样。右边的日柱和时干对不上，后面的句子跟着那组盘走。",
+        same: false,
+        ours: "我们的条件：财印并见 是。辛日，甲乙是财，戊是正印。另外五条都是否。按左边辛亥日算。",
+        note: "子时从晚上 11 点开始。左边 11 点换日：辛亥、戊子。若拖到午夜才换日，应是庚戌、丙子。右边打出庚戌、戊子，日柱用一种换日法，时干用另一种。这一页采用左边。传入右边的时刻是 23 时，分被丢掉。",
+        lxr: {
+          pillars: "甲子　乙亥　辛亥　戊子",
+          meta: "日主辛。十神：正财、偏财、日主、正印。地支：食神、伤官、伤官、食神。顺排，第一步丙子。交运 1992-12-16。",
+          effect: "按辛亥日写推演。伤官出现多次，没有打出伤官见官。",
+          chips: [["伤官", "on"], ["官杀", "on"], ["贵人", "on"], ["驿马", "off"], ["伤官见官", "off"]]
+        },
+        cn: {
+          pillars: "甲子　乙亥　庚戌　戊子",
+          meta: "日主停在庚。时干戊是辛日子时所配，不是庚日子时的丙。顺排，第一步仍是丙子。上运 1992-12-22。",
+          effect: "古书句子顺着庚戌、戊子这组对不上的四柱往下印。不拿这组断语和左边比哪句更准。",
+          chips: [["伤官", "on"], ["官杀", "on"], ["贵人", "on"], ["驿马", "on"], ["伤官见官", "off"]]
+        }
       }
     ];
 
     const banner = document.getElementById("banner");
     const tabs = document.getElementById("tabs");
     const panel = document.getElementById("panel");
-
-    banner.textContent = "四个例子里，前三个的四柱和十神完全一样。只有晚上 11 点半那条，右边的日柱和时干对不上，这一页不采用右边那一盘。";
+    banner.textContent = "前三个例子四柱相同，效果仍不一样：左边会自己报节气太近，右边会把整张日时表印出来。只有晚上 11 点半，四柱先就不一样。";
 
     function el(tag, text, className) {
       const node = document.createElement(tag);
@@ -177,51 +270,112 @@
       return node;
     }
 
+    function column(name, data, differ) {
+      const box = el("div", null, "col" + (differ ? " diff" : ""));
+      box.appendChild(el("h3", name));
+      box.appendChild(el("p", data.pillars, "pillars"));
+      box.appendChild(el("p", data.meta, "meta"));
+      box.appendChild(el("p", data.effect));
+      const chips = el("div", null, "chips");
+      data.chips.forEach(function (item) {
+        const kind = item[1];
+        const label = item[0] + (kind === "on" ? " · 有" : kind === "warn" ? " · 邻行" : " · 无");
+        chips.appendChild(el("span", label, "chip " + (kind === "off" ? "" : kind)));
+      });
+      box.appendChild(chips);
+      return box;
+    }
+
     function show(id) {
-      const item = cases.find((row) => row.id === id);
+      const item = cases.find(function (row) { return row.id === id; });
       panel.replaceChildren();
       panel.appendChild(el("h2", item.title));
-      const pillarsDiffer = item.rows[0][3] === false;
       const verdict = el("p");
-      const badge = el(
-        "span",
-        pillarsDiffer ? "四柱不同" : "四柱相同",
-        "verdict " + (pillarsDiffer ? "diff" : "same")
-      );
-      verdict.appendChild(badge);
+      verdict.appendChild(el("span", item.same ? "四柱相同" : "四柱不同", "verdict " + (item.same ? "same" : "diff")));
       verdict.appendChild(document.createTextNode(" " + item.summary));
       panel.appendChild(verdict);
-
-      const table = document.createElement("table");
-      const head = document.createElement("tr");
-      ["看什么", "梁湘润这套", "另一套排盘", "对照"].forEach((name) => head.appendChild(el("th", name)));
-      table.appendChild(head);
-      item.rows.forEach((row) => {
-        const tr = document.createElement("tr");
-        tr.appendChild(el("th", row[0]));
-        tr.appendChild(el("td", row[1]));
-        tr.appendChild(el("td", row[2]));
-        tr.appendChild(el("td", row[3] ? "相同" : "不同", "mark"));
-        table.appendChild(tr);
-      });
-      panel.appendChild(table);
+      const pair = el("div", null, "pair");
+      pair.appendChild(column("梁湘润项目", item.lxr, false));
+      pair.appendChild(column("八字项目 china-testing", item.cn, !item.same));
+      panel.appendChild(pair);
+      panel.appendChild(el("p", item.ours, "note"));
       panel.appendChild(el("p", item.note, "note"));
-
-      [...tabs.children].forEach((button) => {
+      const use = el("button", "把左边四柱填进下面");
+      use.type = "button";
+      use.className = "use-pillars";
+      use.addEventListener("click", function () {
+        const parts = item.lxr.pillars.split(/\s+/);
+        const names = ["year", "month", "day", "hour"];
+        names.forEach(function (name, index) {
+          document.querySelector("#check-form [name=" + name + "]").value = parts[index];
+        });
+        runCheck();
+        document.getElementById("join").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      panel.appendChild(use);
+      Array.prototype.forEach.call(tabs.children, function (button) {
         button.setAttribute("aria-selected", button.dataset.id === id ? "true" : "false");
       });
     }
 
-    cases.forEach((item, index) => {
+    cases.forEach(function (item, index) {
       const button = el("button", item.label);
       button.type = "button";
       button.dataset.id = item.id;
       button.setAttribute("role", "tab");
       button.setAttribute("aria-selected", index === 0 ? "true" : "false");
-      button.addEventListener("click", () => show(item.id));
+      button.addEventListener("click", function () { show(item.id); });
       tabs.appendChild(button);
     });
     show(cases[0].id);
+
+    function runCheck() {
+      const form = document.getElementById("check-form");
+      const out = document.getElementById("check-out");
+      const pillars = ["year", "month", "day", "hour"].map(function (name) {
+        return form.elements[name].value.trim();
+      });
+      out.replaceChildren();
+      if (pillars.some(function (pillar) { return !BaziFlags.pillarOk(pillar); })) {
+        out.appendChild(el("p", "每一柱写两个字：一个天干，一个地支。例如甲子。"));
+        return;
+      }
+      const flags = BaziFlags.patternFlags(pillars);
+      const gods = BaziFlags.exposedGods(pillars);
+      out.appendChild(el("p", "年 " + gods[0] + "，月 " + gods[1] + "，时 " + gods[2] + "。日干不算十神。"));
+      const chips = el("div", null, "chips");
+      Object.keys(flags).forEach(function (name) {
+        const on = flags[name];
+        chips.appendChild(el("span", name + (on ? " · 是" : " · 否"), "chip " + (on ? "on" : "")));
+      });
+      out.appendChild(chips);
+      const notes = [];
+      if (flags["官杀混杂"] !== BaziFlags.guanshaMonthHour(pillars)) {
+        notes.push("官杀混杂两种读法不一致：任意两干为" + (flags["官杀混杂"] ? "是" : "否") + "，月干和时干为" + (BaziFlags.guanshaMonthHour(pillars) ? "是" : "否") + "。");
+      }
+      const byDay = BaziFlags.yimaSeen(pillars, "day");
+      const byEither = BaziFlags.yimaSeen(pillars, "year_or_day");
+      if (byDay !== byEither) {
+        notes.push("驿马两种取法不一致：只查日支为" + (byDay ? "有" : "无") + "，年支或日支为" + (byEither ? "有" : "无") + "。");
+      }
+      notes.forEach(function (text) { out.appendChild(el("p", text)); });
+    }
+
+    document.getElementById("check-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      runCheck();
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".fill-hole"), function (button) {
+      button.addEventListener("click", function () {
+        const parts = button.dataset.pillars.split(/\s+/);
+        ["year", "month", "day", "hour"].forEach(function (name, index) {
+          document.querySelector("#check-form [name=" + name + "]").value = parts[index];
+        });
+        runCheck();
+        document.getElementById("join").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+    runCheck();
   </script>
 </body>
 </html>
