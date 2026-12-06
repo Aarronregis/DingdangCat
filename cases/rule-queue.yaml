@@ -1,0 +1,74 @@
+# 排盘已经验证。这里开始才是要讨论的断语。一次只开一个 id。
+# 条数来自梁湘润仓 data/rules.csv 的命中行，只记 ID，不抄规则正文。
+# china-testing/bazi 没有规则 ID，对应句子留在原仓，不摘进本文件。
+meta:
+  source_repo: https://github.com/watchkd/liangxiangrun-bazi
+  source_commit: 3dcd30a9ff0fe21b325826c5c2a5ae0ba18e990e
+  source_file: data/rules.csv
+  counted_at: "2026-12-06T13:50:00+08:00"
+
+items:
+  - id: Q-shangguan-jian-guan
+    topic: 伤官见官
+    order: 1
+    status: 待议
+    lxr_rule_count: 18
+    lxr_rule_ids: [R58, R71, R76, R146, R152, R216, R228, R240]
+    lxr_rule_ids_note: 上列是命中的前 8 个 ID，其余 10 个讨论到这一题时再按同一关键词补全
+    ask:
+      - 见到伤官和正官，这条规则断的是什么事
+      - 有哪些例外可以不按凶断
+      - 和另一仓的句子是同一条，还是同名不同义
+
+  - id: Q-guiren-yima
+    topic: 贵人坐驿马
+    order: 2
+    status: 待议
+    lxr_rule_count: 8
+    lxr_rule_ids: [R61, R178, R187, R229, R-SZ-049, R-XJ-01, R-JC-07, R-XC-006]
+    lxr_rule_ids_note: 这 8 条是同一行里同时出现「贵人」和「驿马」。贵人单独 31 条，驿马单独 17 条。讨论前先定「坐」是不是同柱
+    ask:
+      - 贵人、驿马各按哪张表起
+      - 同柱、相邻、岁运再见，断语是否相同
+
+  - id: Q-guansha-hunza
+    topic: 官杀混杂
+    order: 3
+    status: 待议
+    lxr_rule_count: 43
+    lxr_rule_ids: [R43, R69, R76, R77, R78, R84, R173, R204]
+    lxr_rule_ids_note: 前 8 个 ID。这一题条数多，讨论时按「成格 / 破格 / 女命」分开，不一次裁完 43 条
+    ask:
+      - 天干同时透官和杀，算不算混杂
+      - 藏干里的官杀算不算
+      - 有通关或去留时，断语如何改
+
+  - id: Q-yingqi
+    topic: 应期
+    order: 4
+    status: 待议
+    lxr_rule_count: 7
+    lxr_rule_ids: [R33, R195, R196, R240, R-MF-018, R-JC-05, R-XC-047]
+    ask:
+      - 应期指的是流年、大运，还是岁运并临
+      - 一条应期规则要配上什么才允许说出年份
+
+  - id: Q-shangzai
+    topic: 伤灾
+    order: 5
+    status: 待议
+    lxr_rule_count: 1
+    lxr_rule_ids: [R-SP-041]
+    lxr_rule_ids_note: 规则表里「伤灾」这个词只有 1 条。讨论范围含同一张表里的「灾」22 条、「血光」6 条，开题时再列 ID
+    ask:
+      - 哪些组合才允许说到伤病
+      - 证据等级不够的条目是否禁止进入结论
+
+  - id: Q-luck-timing
+    topic: 何时走运何时倒霉
+    order: 6
+    status: 待议
+    lxr_rule_ids_note: 这不是单条规则。起运岁数和大运干支已经在排盘层验证。这一题只讨论哪一步大运、哪一个流年算顺、哪一个算背，以及凭哪条规则这么说
+    ask:
+      - 判断走运倒霉时，用的是原局喜忌，还是岁运刑冲
+      - 和应期怎么分工，避免同一年给出两套相反断语

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>两套排盘对照</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect fill='%237c2d2d' width='16' height='16'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --paper: #f3ecdf;
+      --card: #fffaf3;
+      --ink: #241c14;
+      --muted: #6d6256;
+      --line: #e2d5c3;
+      --same: #1f6b45;
+      --same-bg: #e7f3ea;
+      --diff: #8d3b16;
+      --diff-bg: #fde8d8;
+      --accent: #7c2d2d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 400px at 10% -10%, #f7e7cf, transparent 50%),
+        var(--paper);
+      font: 17px/1.6 "Iowan Old Style", Palatino, "Songti SC", "Noto Serif SC", serif;
+    }
+    main { max-width: 980px; margin: 0 auto; padding: 28px 18px 64px; }
+    h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 8px; font-weight: 650; }
+    h2 { font-size: 1.25rem; margin: 36px 0 10px; }
+    p { margin: 0 0 12px; }
+    .lede { color: var(--muted); max-width: 40em; }
+    .banner {
+      margin: 18px 0 8px;
+      padding: 14px 16px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+    .tabs button {
+      font: inherit;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      padding: 8px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .tabs button[aria-selected="true"] {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 18px 16px 8px;
+    }
+    .verdict {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+    .verdict.same { background: var(--same-bg); color: var(--same); }
+    .verdict.diff { background: var(--diff-bg); color: var(--diff); }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0 18px; }
+    th, td { text-align: left; vertical-align: top; padding: 10px 8px; border-top: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 600; width: 22%; }
+    .mark { font-size: 0.85rem; }
+    .note { color: var(--muted); }
+    ol { padding-left: 1.2em; }
+    li { margin: 0 0 10px; }
+    li strong { font-weight: 650; }
+    footer { margin-top: 28px; color: var(--muted); font-size: 0.92rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>两套排盘，并排看</h1>
+    <p class="lede">左边是梁湘润那套，右边是另一套八字排盘。下面四个例子都已经按固定规则验过：年看立春，月看节气，日柱按时辰，十神看日干。点一个时间就能看它们哪里一样、哪里不一样。</p>
+    <div class="banner" id="banner"></div>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <section class="panel" id="panel"></section>
+
+    <h2>这两套在算什么</h2>
+    <p>四柱和十神不是要讨论的题目。两边在普通时辰上算出来的盘是一样的。真正还没谈的，是盘算完之后的断语。</p>
+
+    <h2>下一步才要谈的</h2>
+    <ol>
+      <li><strong>伤官见官。</strong>盘里同时有伤官和正官时，断什么，什么情况下不按凶断。</li>
+      <li><strong>贵人坐驿马。</strong>先定「坐」是不是同一柱，再看断迁移还是断贵人。</li>
+      <li><strong>官杀混杂。</strong>天干同时有官和杀算不算，藏在地支里的算不算，有通关时怎么改口。</li>
+      <li><strong>应期。</strong>说的是哪一年会应事，还是只说一段大运。</li>
+      <li><strong>伤灾。</strong>哪些组合才允许说到伤病，证据不够的不许下结论。</li>
+      <li><strong>什么时候走运、什么时候倒霉。</strong>起运岁数已经能算。还没定的是哪一步大运、哪一个流年算顺、哪一个算背。</li>
+    </ol>
+    <footer>这页只放已经算过的对照。两套程序的书和长篇断语不在这里。</footer>
+  </main>
+  <script>
+    const cases = [
+      {
+        id: "afternoon",
+        label: "11月12日 下午2点",
+        title: "1984年11月12日 14:00，男",
+        summary: "四柱、十神、第一步大运都相同。起运的公历日期差两天。",
+        rows: [
+          ["四柱", "甲子　乙亥　庚戌　癸未", "甲子　乙亥　庚戌　癸未", true],
+          ["十神（天干）", "偏财、正财、日主、伤官", "偏财、正财、日主、伤官", true],
+          ["十神（地支）", "伤官、食神、偏印、正印", "伤官、食神、偏印、正印", true],
+          ["大运方向", "顺排", "顺排", true],
+          ["第一步大运", "丙子", "丙子", true],
+          ["交运", "1993年2月3日，虚岁 10", "1993年2月1日，虚岁 10", false]
+        ],
+        note: "差的是节气钟点，以及把时间折成岁数时算到分钟还是算到时辰。不是两套不同的四柱。"
+      },
+      {
+        id: "evening",
+        label: "9月23日 晚上7点",
+        title: "1977年9月23日 19:00，女",
+        summary: "四柱、十神、第一步大运都相同。起运的公历日期差三天。",
+        rows: [
+          ["四柱", "丁巳　己酉　癸未　壬戌", "丁巳　己酉　癸未　壬戌", true],
+          ["十神（天干）", "偏财、七杀、日主、劫财", "偏财、七杀、日主、劫财", true],
+          ["十神（地支）", "正财、偏印、七杀、正官", "正财、偏印、七杀、正官", true],
+          ["大运方向", "顺排", "顺排", true],
+          ["第一步大运", "庚戌", "庚戌", true],
+          ["交运", "1982年9月15日，虚岁 6", "1982年9月12日，虚岁 6", false]
+        ],
+        note: "女命、丁年，两边都是顺排。日期差的原因和上一例相同。"
+      },
+      {
+        id: "near-term",
+        label: "立冬旁边 下午1点20",
+        title: "1984年11月7日 13:20，男",
+        summary: "这一天靠近立冬。两边的四柱仍然相同，都是戌月。",
+        rows: [
+          ["四柱", "甲子　甲戌　乙巳　癸未", "甲子　甲戌　乙巳　癸未", true],
+          ["十神（天干）", "劫财、劫财、日主、偏印", "劫财、劫财、日主、偏印", true],
+          ["十神（地支）", "偏印、正财、伤官、偏财", "偏印、正财、伤官、偏财", true],
+          ["大运方向", "顺排", "顺排", true],
+          ["第一步大运", "乙亥", "乙亥", true],
+          ["交运", "1984年11月8日，虚岁 1", "1984年11月7日，虚岁 1", false]
+        ],
+        note: "梁湘润这套把立冬算在约 13:32，另一套算在 13:45。只有出生时间落在这两点之间，月柱才会一个是戌月、一个是亥月。13:20 不在这 13 分钟里。"
+      },
+      {
+        id: "late",
+        label: "晚上 11 点半",
+        title: "1984年11月12日 23:30，男",
+        summary: "日柱不一样。左边按晚上 11 点换日，右边的日柱和时干对不上。",
+        rows: [
+          ["四柱", "甲子　乙亥　辛亥　戊子", "甲子　乙亥　庚戌　戊子", false],
+          ["十神（天干）", "正财、偏财、日主辛、正印", "偏财、正财、日主庚、偏印", false],
+          ["十神（地支）", "食神、伤官、伤官、食神", "伤官、食神、偏印、伤官", false],
+          ["大运方向", "顺排", "顺排", true],
+          ["第一步大运", "丙子", "丙子", true],
+          ["交运", "1992年12月16日，虚岁 9", "1992年12月22日，虚岁 9", false]
+        ],
+        note: "子时从晚上 11 点开始。换日如果从 11 点算，日柱是辛亥、时柱是戊子。如果拖到午夜才换日，日柱应是庚戌、时柱应是丙子。右边打出庚戌配戊子，前一种日柱、后一种时干，两种算法都不是。这一页采用左边：11 点换日。"
+      }
+    ];
+
+    const banner = document.getElementById("banner");
+    const tabs = document.getElementById("tabs");
+    const panel = document.getElementById("panel");
+
+    banner.textContent = "四个例子里，前三个的四柱和十神完全一样。只有晚上 11 点半那条，右边的日柱和时干对不上，这一页不采用右边那一盘。";
+
+    function el(tag, text, className) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text != null) node.textContent = text;
+      return node;
+    }
+
+    function show(id) {
+      const item = cases.find((row) => row.id === id);
+      panel.replaceChildren();
+      panel.appendChild(el("h2", item.title));
+      const pillarsDiffer = item.rows[0][3] === false;
+      const verdict = el("p");
+      const badge = el(
+        "span",
+        pillarsDiffer ? "四柱不同" : "四柱相同",
+        "verdict " + (pillarsDiffer ? "diff" : "same")
+      );
+      verdict.appendChild(badge);
+      verdict.appendChild(document.createTextNode(" " + item.summary));
+      panel.appendChild(verdict);
+
+      const table = document.createElement("table");
+      const head = document.createElement("tr");
+      ["看什么", "梁湘润这套", "另一套排盘", "对照"].forEach((name) => head.appendChild(el("th", name)));
+      table.appendChild(head);
+      item.rows.forEach((row) => {
+        const tr = document.createElement("tr");
+        tr.appendChild(el("th", row[0]));
+        tr.appendChild(el("td", row[1]));
+        tr.appendChild(el("td", row[2]));
+        tr.appendChild(el("td", row[3] ? "相同" : "不同", "mark"));
+        table.appendChild(tr);
+      });
+      panel.appendChild(table);
+      panel.appendChild(el("p", item.note, "note"));
+
+      [...tabs.children].forEach((button) => {
+        button.setAttribute("aria-selected", button.dataset.id === id ? "true" : "false");
+      });
+    }
+
+    cases.forEach((item, index) => {
+      const button = el("button", item.label);
+      button.type = "button";
+      button.dataset.id = item.id;
+      button.setAttribute("role", "tab");
+      button.setAttribute("aria-selected", index === 0 ? "true" : "false");
+      button.addEventListener("click", () => show(item.id));
+      tabs.appendChild(button);
+    });
+    show(cases[0].id);
+  </script>
+</body>
+</html>
